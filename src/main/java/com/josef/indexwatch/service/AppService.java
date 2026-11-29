@@ -1,14 +1,14 @@
-package com.josef.marketbreath.service;
-
-import com.josef.marketbreath.model.DailyClose;
-import com.josef.marketbreath.model.PriceRow;
-import com.josef.marketbreath.repository.DailyCloseRepository;
+package com.josef.indexwatch.service;
 
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+
+import com.josef.indexwatch.model.DailyClose;
+import com.josef.indexwatch.model.PriceRow;
+import com.josef.indexwatch.repository.DailyCloseRepository;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

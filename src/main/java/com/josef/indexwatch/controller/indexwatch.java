@@ -1,18 +1,18 @@
-package com.josef.marketbreath.controller;
-
-import com.josef.marketbreath.model.PriceRow;
-import com.josef.marketbreath.service.AppService;
+package com.josef.indexwatch.controller;
 
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.web.bind.annotation.*;
+
+import com.josef.indexwatch.model.PriceRow;
+import com.josef.indexwatch.service.AppService;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/prices")
 @RequiredArgsConstructor
-public class AppController {
+public class indexwatch {
     private final AppService service;
 
     @GetMapping

@@ -1,4 +1,4 @@
-package com.josef.marketbreath.model;
+package com.josef.indexwatch.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

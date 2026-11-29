@@ -1,4 +1,4 @@
-# 📊 Market Breath
+# 📊 Index Watch
 
 A Spring Boot app that tracks major market indices (SPY, QQQ, IWM) in relation to key moving averages (10, 20, 50).
 
@@ -12,13 +12,13 @@ A Spring Boot app that tracks major market indices (SPY, QQQ, IWM) in relation t
 
 ## 📐 Project Structure
 ```
-market-data-service/
+index-watch/
 └── src/
     └── main/
         ├── java/
         │   └── com/
         │       └── josef/
-        │           └── marketbreath/
+        │           └── indexwatch/
         │               ├── controller/
         │               │   └── AppController.java
         │               ├── model/

@@ -1,8 +1,9 @@
-package com.josef.marketbreath.repository;
+package com.josef.indexwatch.repository;
 
-import com.josef.marketbreath.model.DailyClose;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+
+import com.josef.indexwatch.model.DailyClose;
 
 import java.time.LocalDate;
 import java.util.List;

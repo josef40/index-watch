@@ -1,4 +1,4 @@
-package com.josef.marketbreath.model;
+package com.josef.indexwatch.model;
 
 import jakarta.persistence.*;
 import lombok.Getter;
