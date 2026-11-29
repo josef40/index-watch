@@ -1,4 +1,3 @@
-const tableBody = document.getElementById("tableBody");
 const chartsContainer = document.getElementById("charts");
 const maToggles = document.getElementById("maToggles");
 const SYMBOLS = ["SPY", "QQQ", "IWM"];
@@ -41,16 +40,6 @@ function getActiveMAs() {
 }
 
 const money = (v) => "$" + Number(v).toFixed(2);
-
-function box(avg, close) {
-    const div = document.createElement("div");
-    div.className = "box" + (avg.above == null ? "" : avg.above ? " up" : " down");
-    div.textContent = avg.days;
-    div.title = avg.value == null
-        ? "Not enough data yet"
-        : `Close ${money(close)} vs ${avg.days}-day average ${money(avg.value)}`;
-    return div;
-}
 
 function renderCharts(rows, activeMAs) {
     const chronological = [...rows].reverse();
@@ -137,39 +126,7 @@ function renderCharts(rows, activeMAs) {
 
 function render(rows) {
     lastRows = rows;
-    const activeMAs = getActiveMAs();
-    renderCharts(rows, activeMAs);
-
-    tableBody.replaceChildren(
-        ...rows.map((row) => {
-            const tr = document.createElement("tr");
-
-            const dateCell = document.createElement("td");
-            dateCell.textContent = row.date;
-            tr.appendChild(dateCell);
-
-            SYMBOLS.forEach((symbol) => {
-                const td = document.createElement("td");
-                td.className = "cells";
-
-                const wrap = document.createElement("div");
-                wrap.className = "boxes";
-
-                const s = row.signals[symbol];
-                if (s) {
-                    wrap.append(
-                        ...s.averages
-                            .filter((a) => activeMAs.has(a.days))
-                            .map((a) => box(a, s.close))
-                    );
-                }
-
-                td.appendChild(wrap);
-                tr.appendChild(td);
-            });
-            return tr;
-        })
-    );
+    renderCharts(rows, getActiveMAs());
 }
 
 async function request(url, method = "GET") {
