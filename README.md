@@ -24,7 +24,7 @@ index-watch/
         │               ├── model/
         │               │   ├── DailyClose.java
         │               │   └── PriceRow.java
-        │               ├── repo/
+        │               ├── repository/
         │               │   └── DailyCloseRepository.java
         │               ├── service/
         │               │   └── AppService.java
