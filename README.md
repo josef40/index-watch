@@ -1,6 +1,6 @@
 # 📊 Index Watch
 
-A Spring Boot app that tracks major market indices (SPY, QQQ, IWM).
+A Spring Boot app that tracks major stock market indices (SPY, QQQ, IWM).
 
 ## 🧬 Architecture
 * **Frontend:** HTML, CSS, JavaScript
