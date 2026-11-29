@@ -10,7 +10,9 @@ import java.util.Optional;
 
 public interface DailyCloseRepository extends JpaRepository<DailyClose, Long> {
 
-    boolean existsBySymbolAndTradeDate(String symbol, LocalDate tradeDate);
+    Optional<DailyClose> findBySymbolAndTradeDate(String symbol, LocalDate tradeDate);
+
+    boolean existsByOpenPriceIsNull();
 
     List<DailyClose> findAllByOrderByTradeDateAsc();
 

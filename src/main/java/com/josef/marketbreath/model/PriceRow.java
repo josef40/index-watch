@@ -7,10 +7,11 @@ import java.util.Map;
 
 public record PriceRow(LocalDate date, Map<String, Signal> signals) {
 
-    public record Signal(BigDecimal close, List<Average> averages) {
+    public record Signal(BigDecimal open, BigDecimal high, BigDecimal low, BigDecimal close,
+            List<Average> averages) {
     }
 
-    // value and above are null when there isn't enough history yet
-    public record Average(int days, BigDecimal value, Boolean above) {
+    // value is null when there isn't enough history yet
+    public record Average(int days, BigDecimal value) {
     }
 }

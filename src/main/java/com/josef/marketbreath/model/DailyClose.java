@@ -21,11 +21,31 @@ public class DailyClose {
     private String symbol;
 
     @Column(precision = 12, scale = 2)
+    private BigDecimal openPrice;
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal highPrice;
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal lowPrice;
+
+    @Column(precision = 12, scale = 2)
     private BigDecimal closePrice;
 
-    public DailyClose(LocalDate tradeDate, String symbol, BigDecimal closePrice) {
+    public DailyClose(LocalDate tradeDate, String symbol, BigDecimal openPrice, BigDecimal highPrice,
+            BigDecimal lowPrice, BigDecimal closePrice) {
         this.tradeDate = tradeDate;
         this.symbol = symbol;
+        this.openPrice = openPrice;
+        this.highPrice = highPrice;
+        this.lowPrice = lowPrice;
+        this.closePrice = closePrice;
+    }
+
+    public void updateOhlc(BigDecimal openPrice, BigDecimal highPrice, BigDecimal lowPrice, BigDecimal closePrice) {
+        this.openPrice = openPrice;
+        this.highPrice = highPrice;
+        this.lowPrice = lowPrice;
         this.closePrice = closePrice;
     }
 }

@@ -23,11 +23,11 @@ public class AppService {
     private static final List<String> SYMBOLS = List.of("SPY", "QQQ", "IWM");
     private static final List<Integer> PERIODS = List.of(10, 20, 50);
     private static final ZoneId NEW_YORK = ZoneId.of("America/New_York");
-    private static final int TARGET_ROWS = 100;
+    private static final int TARGET_ROWS = 150;
     private static final int UPDATE_OUTPUT_SIZE = 30;
 
     record TimeSeries(List<Bar> values, String message) {
-        record Bar(String datetime, String close) {
+        record Bar(String datetime, String open, String high, String low, String close) {
         }
     }
 
@@ -39,6 +39,7 @@ public class AppService {
 
     public List<PriceRow> getRows() {
         ensureMinimumRows();
+        backfillMissingOhlc();
 
         Map<String, List<DailyClose>> bySymbol = repo.findAllByOrderByTradeDateAsc().stream()
                 .collect(Collectors.groupingBy(DailyClose::getSymbol));
@@ -49,17 +50,19 @@ public class AppService {
         bySymbol.forEach((symbol, list) -> {
             for (int i = 0; i < list.size(); i++) {
                 final int index = i;
-                BigDecimal close = list.get(index).getClosePrice();
+                DailyClose bar = list.get(index);
 
                 List<PriceRow.Average> averages = PERIODS.stream()
-                        .map(days -> {
-                            BigDecimal ma = average(list, index, days);
-                            return new PriceRow.Average(days, ma, ma == null ? null : close.compareTo(ma) > 0);
-                        })
+                        .map(days -> new PriceRow.Average(days, average(list, index, days)))
                         .toList();
 
-                byDate.computeIfAbsent(list.get(index).getTradeDate(), d -> new HashMap<>())
-                        .put(symbol, new PriceRow.Signal(close, averages));
+                byDate.computeIfAbsent(bar.getTradeDate(), d -> new HashMap<>())
+                        .put(symbol, new PriceRow.Signal(
+                                bar.getOpenPrice(),
+                                bar.getHighPrice(),
+                                bar.getLowPrice(),
+                                bar.getClosePrice(),
+                                averages));
             }
         });
 
@@ -95,6 +98,13 @@ public class AppService {
         fetchAndSave(endDate, outputSize);
     }
 
+    private void backfillMissingOhlc() {
+        if (!repo.existsByOpenPriceIsNull()) {
+            return;
+        }
+        fetchAndSave(null, TARGET_ROWS + 1);
+    }
+
     private void fetchAndSave(LocalDate endDate, int outputSize) {
         LocalDate lastClosed = lastClosedDay();
 
@@ -105,13 +115,30 @@ public class AppService {
             }
             for (TimeSeries.Bar bar : series.values()) {
                 LocalDate date = LocalDate.parse(bar.datetime());
-                if (date.isAfter(lastClosed) || repo.existsBySymbolAndTradeDate(symbol, date)) {
+                if (date.isAfter(lastClosed)) {
                     continue;
                 }
-                BigDecimal close = new BigDecimal(bar.close()).setScale(2, RoundingMode.HALF_UP);
-                repo.save(new DailyClose(date, symbol, close));
+                BigDecimal open = price(bar.open());
+                BigDecimal high = price(bar.high());
+                BigDecimal low = price(bar.low());
+                BigDecimal close = price(bar.close());
+
+                Optional<DailyClose> existing = repo.findBySymbolAndTradeDate(symbol, date);
+                if (existing.isPresent()) {
+                    DailyClose row = existing.get();
+                    if (row.getOpenPrice() == null) {
+                        row.updateOhlc(open, high, low, close);
+                        repo.save(row);
+                    }
+                    continue;
+                }
+                repo.save(new DailyClose(date, symbol, open, high, low, close));
             }
         }
+    }
+
+    private BigDecimal price(String raw) {
+        return new BigDecimal(raw).setScale(2, RoundingMode.HALF_UP);
     }
 
     private TimeSeries fetch(String symbol, LocalDate endDate, int outputSize) {

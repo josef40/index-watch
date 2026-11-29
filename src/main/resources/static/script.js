@@ -1,6 +1,7 @@
 const chartsContainer = document.getElementById("charts");
 const maToggles = document.getElementById("maToggles");
 const SYMBOLS = ["SPY", "QQQ", "IWM"];
+const MAX_CANDLES = 100;
 const MA_COLORS = {
     10: "#38bdf8",
     20: "#fbbf24",
@@ -39,88 +40,120 @@ function getActiveMAs() {
     );
 }
 
-const money = (v) => "$" + Number(v).toFixed(2);
+function getOrCreateChart(symbol) {
+    if (charts[symbol]) return charts[symbol];
+
+    const card = document.createElement("div");
+    card.className = "chart-card";
+
+    const title = document.createElement("h2");
+    title.textContent = symbol;
+
+    const wrap = document.createElement("div");
+    wrap.className = "chart-box";
+
+    card.append(title, wrap);
+    chartsContainer.appendChild(card);
+
+    const chart = LightweightCharts.createChart(wrap, {
+        width: wrap.clientWidth,
+        height: wrap.clientHeight,
+        layout: {
+            background: { type: "solid", color: "#1e293b" },
+            textColor: "#94a3b8",
+            fontFamily: "Inter, sans-serif"
+        },
+        grid: {
+            vertLines: { visible: false },
+            horzLines: { visible: false }
+        },
+        crosshair: {
+            mode: LightweightCharts.CrosshairMode.Normal,
+            vertLine: { labelVisible: false },
+            horzLine: { labelVisible: false }
+        },
+        rightPriceScale: {
+            visible: false
+        },
+        timeScale: {
+            visible: false,
+            fixLeftEdge: true,
+            fixRightEdge: true
+        },
+        handleScroll: false,
+        handleScale: false
+    });
+
+    const candleSeries = chart.addCandlestickSeries({
+        upColor: "#22c55e",
+        downColor: "#ef4444",
+        borderVisible: false,
+        wickUpColor: "#22c55e",
+        wickDownColor: "#ef4444",
+        priceLineVisible: false,
+        lastValueVisible: false
+    });
+
+    const maSeries = Object.fromEntries(
+        Object.entries(MA_COLORS).map(([days, color]) => [
+            Number(days),
+            chart.addLineSeries({
+                color,
+                lineWidth: 1.5,
+                priceLineVisible: false,
+                lastValueVisible: false
+            })
+        ])
+    );
+
+    const resizeObserver = new ResizeObserver(() => {
+        chart.applyOptions({ width: wrap.clientWidth, height: wrap.clientHeight });
+        chart.timeScale().fitContent();
+    });
+    resizeObserver.observe(wrap);
+
+    charts[symbol] = { chart, candleSeries, maSeries };
+    return charts[symbol];
+}
 
 function renderCharts(rows, activeMAs) {
-    const chronological = [...rows].reverse();
-    const labels = chronological.map((r) => r.date);
+    const chronological = rows.slice(0, MAX_CANDLES).reverse();
 
     SYMBOLS.forEach((symbol) => {
-        charts[symbol]?.destroy();
+        const entry = getOrCreateChart(symbol);
 
-        let canvas = document.getElementById(`chart-${symbol}`);
-        if (!canvas) {
-            const card = document.createElement("div");
-            card.className = "chart-card";
-
-            const title = document.createElement("h2");
-            title.textContent = symbol;
-
-            const wrap = document.createElement("div");
-            wrap.className = "chart-box";
-
-            canvas = document.createElement("canvas");
-            canvas.id = `chart-${symbol}`;
-
-            wrap.appendChild(canvas);
-            card.append(title, wrap);
-            chartsContainer.appendChild(card);
+        const candles = [];
+        for (const r of chronological) {
+            const s = r.signals[symbol];
+            if (!s || s.close == null) continue;
+            const close = Number(s.close);
+            candles.push({
+                time: r.date,
+                open: s.open != null ? Number(s.open) : close,
+                high: s.high != null ? Number(s.high) : close,
+                low: s.low != null ? Number(s.low) : close,
+                close
+            });
         }
+        entry.candleSeries.setData(candles);
 
-        const datasets = [
-            {
-                label: "Close",
-                data: chronological.map((r) => r.signals[symbol]?.close ?? null),
-                borderColor: "#e2e8f0",
-                backgroundColor: "#e2e8f0",
-                borderWidth: 2,
-                pointRadius: 0,
-                tension: 0.2
-            },
-            ...Object.entries(MA_COLORS)
-                .filter(([days]) => activeMAs.has(Number(days)))
-                .map(([days, color]) => ({
-                    label: `${days} MA`,
-                    data: chronological.map(
-                        (r) => r.signals[symbol]?.averages.find((a) => a.days === Number(days))?.value ?? null
-                    ),
-                    borderColor: color,
-                    backgroundColor: color,
-                    borderWidth: 1.5,
-                    pointRadius: 0,
-                    tension: 0.2
-                }))
-        ];
+        Object.entries(entry.maSeries).forEach(([days, lineSeries]) => {
+            const period = Number(days);
+            const visible = activeMAs.has(period);
+            lineSeries.applyOptions({ visible });
+            if (!visible) return;
 
-        charts[symbol] = new Chart(canvas, {
-            type: "line",
-            data: { labels, datasets },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                interaction: { mode: "index", intersect: false },
-                plugins: {
-                    legend: {
-                        labels: { color: "#e2e8f0", boxWidth: 12, font: { family: "Inter" } }
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: (ctx) => `${ctx.dataset.label}: ${ctx.raw == null ? "N/A" : money(ctx.raw)}`
-                        }
-                    }
-                },
-                scales: {
-                    x: {
-                        ticks: { color: "#94a3b8", maxTicksLimit: 6 },
-                        grid: { color: "#334155" }
-                    },
-                    y: {
-                        ticks: { color: "#94a3b8", callback: (v) => "$" + v },
-                        grid: { color: "#334155" }
-                    }
+            const maData = [];
+            for (const r of chronological) {
+                const avg = r.signals[symbol]?.averages.find((a) => a.days === period);
+                if (avg?.value != null) {
+                    maData.push({ time: r.date, value: Number(avg.value) });
                 }
             }
+            lineSeries.setData(maData);
         });
+
+        entry.chart.timeScale().fitContent();
     });
 }
 
