@@ -20,15 +20,15 @@ market-data-service/
         │       └── josef/
         │           └── marketbreath/
         │               ├── controller/
-        │               │   └── MarketController.java
+        │               │   └── AppController.java
         │               ├── model/
         │               │   ├── DailyClose.java
         │               │   └── PriceRow.java
         │               ├── repo/
         │               │   └── DailyCloseRepository.java
         │               ├── service/
-        │               │   └── MarketService.java
-        │               └── MarketApplication.java
+        │               │   └── AppService.java
+        │               └── App.java
         └── resources/
             └── static/
                 ├── index.html

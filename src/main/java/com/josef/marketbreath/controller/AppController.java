@@ -1,7 +1,7 @@
 package com.josef.marketbreath.controller;
 
 import com.josef.marketbreath.model.PriceRow;
-import com.josef.marketbreath.service.MarketService;
+import com.josef.marketbreath.service.AppService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -12,8 +12,8 @@ import java.util.List;
 @RestController
 @RequestMapping("/prices")
 @RequiredArgsConstructor
-public class MarketController {
-    private final MarketService service;
+public class AppController {
+    private final AppService service;
 
     @GetMapping
     public List<PriceRow> prices() {

@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class MarketService {
+public class AppService {
 
     private static final List<String> SYMBOLS = List.of("SPY", "QQQ", "IWM");
     private static final List<Integer> PERIODS = List.of(10, 20, 50);
@@ -78,7 +78,8 @@ public class MarketService {
         fetchAndSave(null, UPDATE_OUTPUT_SIZE);
     }
 
-    // ensure at least TARGET_ROWS trading days are stored by fetching older data if needed
+    // ensure at least TARGET_ROWS trading days are stored by fetching older data if
+    // needed
     private void ensureMinimumRows() {
         long existing = repo.countDistinctTradeDates();
         if (existing >= TARGET_ROWS) {
@@ -88,7 +89,8 @@ public class MarketService {
         LocalDate endDate = repo.findTopByOrderByTradeDateAsc()
                 .map(c -> c.getTradeDate().minusDays(1))
                 .orElse(null);
-        // add 1 when fetching latest in case today's unclosed bar is returned and skipped
+        // add 1 when fetching latest in case today's unclosed bar is returned and
+        // skipped
         int outputSize = endDate == null ? needed + 1 : needed;
         fetchAndSave(endDate, outputSize);
     }
