@@ -37,5 +37,5 @@ index-watch/
 ```
 
 ## 🚀 Getting Started
-1. Run `MarketBreathApplication.java`
+1. Run `App.java`
 2. Open **http://localhost:8080**
